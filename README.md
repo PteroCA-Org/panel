@@ -89,7 +89,7 @@ Experience PteroCA with full functionality:
 [Browse Plugin Documentation →](https://docs.pteroca.com/for-developers/plugins)
 
 ### Internationalization
-- **14 Languages** - English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Chinese, Hindi, Indonesian, Swiss German
+- **15 Languages** - English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Chinese, Hindi, Indonesian, Swiss German, Arabic
 
 ### Enterprise Security
 - **Permission-Based Access Control** - 40+ granular permissions with role-based management and plugin-specific permissions
