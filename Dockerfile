@@ -1,31 +1,8 @@
-FROM php:8.2.35-fpm
+FROM ghcr.io/ksroga/php:8.5-fpm
 
-# Install required PHP extensions
-RUN apt-get update && apt-get install -y \
-    git \
-    zip \
-    unzip \
-    libzip-dev \
-    libicu-dev \
-    libonig-dev \
-    default-mysql-client \
-    nginx \
-    supervisor \
-    cron \
-    ca-certificates \
-    && docker-php-ext-install \
-    pdo \
-    pdo_mysql \
-    zip \
-    intl \
-    mbstring \
-    opcache \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* \
-    && update-ca-certificates
-
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git default-mysql-client nginx cron ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 # Set working directory
 WORKDIR /app
@@ -38,7 +15,9 @@ RUN ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
 COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
 # Configure PHP-FPM
-COPY docker/php/php.ini /usr/local/etc/php/php.ini
+# conf.d, not php.ini: the base image sets opcache there and would win. Plugins, themes and the
+# Symfony cache change at runtime, so opcache has to keep checking files.
+COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-pteroca.ini
 COPY docker/php/www.conf /usr/local/etc/php-fpm.d/www.conf
 
 # Copy composer files first (better layer caching - only re-runs when dependencies change)
