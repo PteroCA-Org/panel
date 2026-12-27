@@ -6,6 +6,7 @@ use App\Core\Enum\CronIntervalEnum;
 use App\Core\Enum\SettingEnum;
 use App\Core\Exception\DisabledCommandException;
 use App\Core\Repository\SettingRepository;
+use App\Core\Service\System\DemoModeService;
 use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -53,8 +54,15 @@ class CronScheduleCommand extends Command
         ],
     ];
 
+    /** The demo servers must stay available, whatever their expiration date */
+    private const COMMANDS_SKIPPED_IN_DEMO_MODE = [
+        'pteroca:server:suspend-unpaid',
+        'pteroca:server:delete-inactive',
+    ];
+
     public function __construct(
         private readonly SettingRepository $settingRepository,
+        private readonly DemoModeService $demoModeService,
     )
     {
         parent::__construct();
@@ -80,6 +88,11 @@ class CronScheduleCommand extends Command
             if (is_array($config)) {
                 $conditions = $config['conditions'] ?? null;
                 $interval = $config['interval'] ?? CronIntervalEnum::EVERY_MINUTE;
+            }
+
+            if ($this->demoModeService->isDemoModeEnabled() && in_array($commandName, self::COMMANDS_SKIPPED_IN_DEMO_MODE, true)) {
+                $io->info(sprintf('⏭  Skipping command in demo mode: %s', $commandName));
+                continue;
             }
 
             if (!$interval->shouldExecuteNow()) {

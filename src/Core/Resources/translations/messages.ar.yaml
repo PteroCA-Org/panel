@@ -1278,6 +1278,7 @@ pteroca:
       delete_error: 'حدث خطأ أثناء حذف المستخدم: %error%'
       pterodactyl_api_key: 'مفتاح Pterodactyl API'
       pterodactyl_api_key_help: 'مفتاح API المستخدم للمصادقة مع لوحة Pterodactyl. يُنشأ تلقائيًا عند إنشاء المستخدم. يمكن إعادة إنشائه إذا تعرض للاختراق.'
+      api_key_hidden_demo_mode: 'مفتاح API مخفي (الوضع التجريبي)'
       api_key_not_generated: 'لم يُنشأ مفتاح API بعد'
       show_api_key: 'إظهار مفتاح API'
       hide_api_key: 'إخفاء مفتاح API'
@@ -1976,6 +1977,10 @@ pteroca:
         twig_dynamic_include: 'تم اكتشاف تضمين ديناميكي بمتغير'
         dangerous_file: 'تم اكتشاف ملف تنفيذي'
         invalid_asset_type: 'تم اكتشاف نوع ملف غير معتاد'
+  demo_mode:
+    action_disabled: 'هذه نسخة تجريبية - هذا الإجراء معطّل'
+    websocket_disabled: 'التحكم في الخادم (تشغيل/إعادة تشغيل/إيقاف/إنهاء) وتنفيذ الأوامر معطّلان في الوضع التجريبي'
+    settings_view_disabled: 'عرض الإعدادات معطّل في الوضع التجريبي لحماية المعلومات الحساسة'
   license:
     file_blacklisted: 'تم إدراج هذا الملف في القائمة السوداء: %reason%'
     invalid_license: 'فشل التحقق من الترخيص: %error%'
