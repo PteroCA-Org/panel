@@ -46,6 +46,12 @@ readonly class ProductEventSubscriber
         try {
             $validEggIds = $this->nestEggsCacheService->getEggIdsForNest($nestId);
 
+            // An empty list usually means the API call failed. Sanitizing would then remove
+            // every egg, and the next flush of any entity would save that loss.
+            if ($validEggIds === []) {
+                return;
+            }
+
             $sanitizedEggs = array_filter($currentEggs, function ($eggId) use ($validEggIds) {
                 return in_array($eggId, $validEggIds);
             });
