@@ -600,6 +600,8 @@ class CartController extends AbstractController
                     throw new \Exception($this->translator->trans('pteroca.error.user_not_found'));
                 }
 
+                $this->serverRepository->lock($server);
+
                 $result = $renewServerService->renewServer(
                     $server,
                     $lockedUser,

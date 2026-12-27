@@ -6,6 +6,7 @@ use App\Core\Contract\UserInterface;
 use App\Core\Entity\Server;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
 
 class ServerRepository extends ServiceEntityRepository
@@ -21,6 +22,19 @@ class ServerRepository extends ServiceEntityRepository
         $this->getEntityManager()->flush();
     }
 
+    /**
+     * Locks the row until the end of the transaction and reloads the entity.
+     */
+    public function lock(Server $server): void
+    {
+        $this->getEntityManager()->refresh($server, LockMode::PESSIMISTIC_WRITE);
+    }
+
+    public function reload(Server $server): void
+    {
+        $this->getEntityManager()->refresh($server);
+    }
+
     public function delete(Server $server): void
     {
         $this->getEntityManager()->remove($server);
@@ -28,6 +42,8 @@ class ServerRepository extends ServiceEntityRepository
     }
 
     /**
+     * Suspended servers that both expired and were suspended before the given date.
+     *
      * @return Server[]
      */
     public function getServersExpiredBefore(DateTime $expiresBefore): array
@@ -35,6 +51,7 @@ class ServerRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('s')
             ->where('s.isSuspended = true')
             ->andWhere('s.expiresAt < :expiresBefore')
+            ->andWhere('s.suspendedAt IS NULL OR s.suspendedAt < :expiresBefore')
             ->andWhere('s.deletedAt IS NULL')
             ->setParameter('expiresBefore', $expiresBefore)
             ->getQuery()

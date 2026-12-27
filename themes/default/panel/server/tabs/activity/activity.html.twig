@@ -3,6 +3,7 @@
         <div class="row pt-3">
             <div class="col-12 mb-3">
                 {% if serverData.activityLogs.items|length > 0 %}
+                    <div class="table-responsive">
                     <table class="table table-striped">
                         <thead>
                         <tr>
@@ -24,24 +25,31 @@
                                         <span class="badge bg-secondary text-white">Pterodactyl</span>
                                     {% endif %}
                                 </td>
-                                <td>{{ ('pteroca.server_actions.' ~ log.actionId)|trans }}</td>
+                                {% set actionKey = 'pteroca.server_actions.' ~ log.actionId %}
+                                {% set actionLabel = actionKey|trans %}
+                                <td>{{ actionLabel == actionKey ? log.actionId : actionLabel }}</td>
                                 <td>
                                     <button id="toggle-btn-{{ logIndex }}" class="btn primary p-3" onclick="toggleDetails('{{ logIndex }}')">
                                         {{ 'pteroca.server.show_details'|trans }}
                                     </button>
                                     <div id="log-details-{{ logIndex }}" class="mt-3" style="display:none;">
-                                        <pre>{{ log.details|raw }}</pre>
+                                        <pre>{{ log.details }}</pre>
                                     </div>
                                 </td>
                                 <td>
                                     {% set isAdminLog = log.user.email is defined and log.user.email != server.user.email and 'ROLE_ADMIN' in log.user.roles %}
-                                    {{ isAdminLog ? '<span class="badge bg-primary text-white">' ~ ('pteroca.server.admin'|trans) ~'</span>' : (log.user.email ?? '') }}
+                                    {% if isAdminLog %}
+                                        <span class="badge bg-primary text-white">{{ 'pteroca.server.admin'|trans }}</span>
+                                    {% else %}
+                                        {{ log.user.email ?? '' }}
+                                    {% endif %}
                                 </td>
                                 <td>{{ log.createdAt|app_date }}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
                     </table>
+                    </div>
                 {% else %}
                     <div class="alert alert-info col-6 offset-3" role="alert">
                         <i class="fas fa-info-circle pe-1"></i>

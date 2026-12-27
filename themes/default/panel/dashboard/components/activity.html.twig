@@ -5,10 +5,10 @@
             <h5 class="mb-0 fw-semibold">{{ 'pteroca.dashboard.last_activity'|trans }}</h5>
         </div>
     </div>
-    <div class="card-body p-4">
+    <div class="card-body p-3">
         {% if logs|length > 0 %}
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-sm table-hover align-middle">
                     <thead>
                         <tr>
                             <th class="fw-semibold">
@@ -31,7 +31,7 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div class="me-2">
-                                            <i class="fas fa-user-check p-2 text-primary" style="font-size: 0.75rem;"></i>
+                                            <i class="fas fa-user-check text-primary" style="font-size: 0.75rem;"></i>
                                         </div>
                                         {{ ('pteroca.actions.' ~ log.actionId)|trans }}
                                     </div>

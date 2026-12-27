@@ -75,7 +75,8 @@ class ServerController extends AbstractController
     {
         $this->checkPermission();
 
-        $serverId = $request->get('id');
+        // EasyAdmin actions pass the id in routeParams, which EasyAdmin >= 4.29.18 no longer copies to the request
+        $serverId = $request->get('id') ?? $request->query->all()['routeParams']['id'] ?? null;
         if (empty($serverId)) {
             throw $this->createNotFoundException();
         }

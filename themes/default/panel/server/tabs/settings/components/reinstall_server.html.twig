@@ -27,7 +27,7 @@
                             </div>
                         </div>
                     {% endif %}
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <button type="button" class="btn danger w-100 p-4" {% if not server.isSuspended %}onclick="reinstallServer()"{% else %}disabled{% endif %}>
                             {{ 'pteroca.server.reinstall_server'|trans }}
                         </button>

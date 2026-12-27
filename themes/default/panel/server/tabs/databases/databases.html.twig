@@ -20,9 +20,9 @@
                         <tbody>
                             {% for database in serverData.pterodactylServer.relationships.databases %}
                                 <tr>
-                                    <td>{{ database.database }}</td>
-                                    <td class="pt-4"><pre>{{ database.remote }}</pre></td>
-                                    <td class="pt-4"><pre>{{ database.username }}</pre></td>
+                                    <td data-label="{{ 'pteroca.server.name'|trans }}">{{ database.database }}</td>
+                                    <td data-label="{{ 'pteroca.server.connections_from'|trans }}" class="pt-4"><pre>{{ database.remote }}</pre></td>
+                                    <td data-label="{{ 'pteroca.server.username'|trans }}" class="pt-4"><pre>{{ database.username }}</pre></td>
                                     <td class="actions actions-as-dropdown text-center">
                                         {% if hasAnyServerPermission(serverData.serverPermissions, ['database.view_password', 'database.update', 'database.delete']) %}
                                         <div class="dropdown dropdown-actions">

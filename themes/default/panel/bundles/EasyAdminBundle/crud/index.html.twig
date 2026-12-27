@@ -46,3 +46,13 @@
         </div>
     </div>
 {% endblock %}
+
+{% block body_javascript %}
+    {{ parent() }}
+    <script>
+        // The list scrolls horizontally, so row menus need fixed positioning not to be cut off
+        document.querySelectorAll('.datagrid [data-bs-toggle="dropdown"]').forEach(function (toggle) {
+            toggle.setAttribute('data-bs-popper-config', '{"strategy":"fixed"}');
+        });
+    </script>
+{% endblock %}

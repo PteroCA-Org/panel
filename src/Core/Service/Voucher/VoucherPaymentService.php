@@ -43,8 +43,7 @@ readonly class VoucherPaymentService
      */
     public function redeemPaymentVoucher(float $amount, string $voucherCode, UserInterface $user): float
     {
-        $voucher = $this->voucherService->validateVoucherForRedemption($voucherCode, $amount, $user);
-        $this->voucherService->redeemVoucherForUser($voucher, $user);
+        $voucher = $this->voucherService->consumeVoucher($voucherCode, $amount, $user);
 
         return $amount * (1 - $voucher->getValue() / 100);
     }

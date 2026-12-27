@@ -31,10 +31,10 @@ class UpdateSystemHandler implements HandlerInterface
 
     public function __construct(
         Connection $connection,
-        UpdateLockManager $lockManager = null,
-        BackupService $backupService = null,
-        SystemStateManager $stateManager = null,
-        ValidationService $validationService = null,
+        ?UpdateLockManager $lockManager = null,
+        ?BackupService $backupService = null,
+        ?SystemStateManager $stateManager = null,
+        ?ValidationService $validationService = null,
     ) {
         $lockManager = $lockManager ?? new UpdateLockManager();
         $backupService = $backupService ?? new BackupService();

@@ -235,7 +235,8 @@ class AppExtension extends AbstractExtension
 
     public function formatPrice(float $price): string
     {
-        return $this->priceFormatterService->formatPrice($price);
+        // A regular space would split the amount in right-to-left languages ("240,00 1") and at line breaks
+        return str_replace(' ', "\u{00A0}", $this->priceFormatterService->formatPrice($price));
     }
 
     public function getPriceSeparators(): array

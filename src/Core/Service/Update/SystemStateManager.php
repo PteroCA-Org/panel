@@ -16,7 +16,7 @@ class SystemStateManager
     private Filesystem $filesystem;
     private array $systemState = [];
 
-    public function __construct(Filesystem $filesystem = null)
+    public function __construct(?Filesystem $filesystem = null)
     {
         $this->filesystem = $filesystem ?? new Filesystem();
     }

@@ -16,6 +16,11 @@ concurrency:
 jobs:
   symfony-workflow:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Minimum supported version and the version used in the Docker image
+        php-version: [ '8.2', '8.5' ]
     services:
       mysql:
         image: mysql:8.0
@@ -36,7 +41,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: ${{ matrix.php-version }}
           update: true
           extensions: mbstring, intl, pdo, pdo_mysql, ctype, iconv, gd
           ini-values: post_max_size=256M, upload_max_filesize=256M, max_execution_time=300
@@ -56,9 +61,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: vendor
-          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+          key: ${{ runner.os }}-php-${{ matrix.php-version }}-${{ hashFiles('**/composer.lock') }}
           restore-keys: |
-            ${{ runner.os }}-php-
+            ${{ runner.os }}-php-${{ matrix.php-version }}-
 
       - name: Install Composer Dependencies
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --optimize-autoloader

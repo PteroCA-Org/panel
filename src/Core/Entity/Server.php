@@ -44,6 +44,9 @@ class Server extends AbstractEntity
     #[ORM\Column(type: 'boolean')]
     private bool $isSuspended = false;
 
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    private ?DateTime $suspendedAt = null;
+
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $autoRenewal = false;
 
@@ -160,8 +163,17 @@ class Server extends AbstractEntity
 
     public function setIsSuspended(bool $isSuspended): self
     {
+        if ($isSuspended !== $this->isSuspended) {
+            $this->suspendedAt = $isSuspended ? new DateTime() : null;
+        }
+
         $this->isSuspended = $isSuspended;
         return $this;
+    }
+
+    public function getSuspendedAt(): ?DateTime
+    {
+        return $this->suspendedAt;
     }
 
     public function isAutoRenewal(): bool

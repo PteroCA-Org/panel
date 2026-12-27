@@ -14,7 +14,7 @@ class UpdateLockManager
     private Filesystem $filesystem;
     private bool $lockAcquired = false;
 
-    public function __construct(Filesystem $filesystem = null)
+    public function __construct(?Filesystem $filesystem = null)
     {
         $this->filesystem = $filesystem ?? new Filesystem();
     }

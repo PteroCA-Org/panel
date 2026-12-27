@@ -39,6 +39,19 @@ class PurchaseTokenRepository extends ServiceEntityRepository
         $this->getEntityManager()->flush();
     }
 
+    /**
+     * Deletes the token and tells whether this request was the one that removed it.
+     */
+    public function consumeToken(PurchaseToken $token): bool
+    {
+        return $this->createQueryBuilder('pt')
+            ->delete()
+            ->where('pt.id = :id')
+            ->setParameter('id', $token->getId())
+            ->getQuery()
+            ->execute() === 1;
+    }
+
     public function deleteExpiredTokens(\DateTime $before): int
     {
         return $this->createQueryBuilder('pt')
