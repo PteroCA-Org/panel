@@ -5,7 +5,7 @@
                 <i class="fas fa-server me-2"></i>
                 <h5 class="mb-0 fw-semibold">{{ 'pteroca.dashboard.my_servers'|trans }}</h5>
             </div>
-            <a href="{{ path('panel', { routeName: 'servers' }) }}" class="btn primary btn-sm p-3">
+            <a href="{{ path('panel', { routeName: 'servers' }) }}" class="btn primary btn-sm px-3 py-2">
                 {{ 'pteroca.dashboard.view_all_servers'|trans }}
                 <i class="fas fa-arrow-right ms-1"></i>
             </a>
@@ -16,38 +16,39 @@
             <div class="list-group list-group-flush">
                 {% for server in servers %}
                     <div class="list-group-item border-0 py-3 placeholder-glow placeholder-wave" data-server-id="{{ server.id }}">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center">
+                        <div class="d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center flex-grow-1" style="min-width: 0;">
                                 <div class="me-3">
                                     <i class="fas fa-server text-primary fs-5"></i>
                                 </div>
-                                <div>
+                                <div class="flex-grow-1" style="min-width: 0;">
                                     <h6 class="mb-1 fw-bold">{{ server.name ?: server.serverProduct.name }} #{{ server.getPterodactylServerIdentifier }}</h6>
-                                    <div class="d-flex align-items-center">
+                                    <div class="d-flex flex-wrap align-items-center row-gap-1">
                                         {% if not server.isSuspended %}
                                             <span class="badge badge-success me-2">{{ 'pteroca.servers.active'|trans }}</span>
                                             <span class="badge placeholder col-2 me-2" data-state></span>
                                         {% else %}
                                             <span class="badge badge-warning me-2">{{ 'pteroca.servers.suspended'|trans }}</span>
                                         {% endif %}
-                                        <small class="text-muted">
+                                        <small class="text-muted text-nowrap flex-grow-1">
                                             <i class="fas fa-globe me-1"></i>
                                             <span class="placeholder col-4 rounded-1" data-ip></span>
                                         </small>
                                     </div>
                                 </div>
                             </div>
-                            <div>
+                            <div class="flex-shrink-0">
                             {% if not server.isSuspended %}
                                 <a href="{% if not use_pterodactyl_panel_as_client_panel() %}{{ path('panel', { routeName: 'server', id: server.pterodactylServerIdentifier }) }}{% else %}{{ get_pterodactyl_panel_url('/server/' ~ server.pterodactylServerIdentifier) }}{% endif %}"
                                    target="{% if use_pterodactyl_panel_as_client_panel() %}_blank{% else %}_self{% endif %}"
-                                   class="btn primary btn-sm p-3">
+                                   class="btn primary btn-sm px-3 py-2"
+                                   title="{{ 'pteroca.servers.manage_server'|trans }}">
                                     <i class="fas fa-cog m-1"></i>
                                     <span class="d-none d-md-inline">{{ 'pteroca.servers.manage_server'|trans }}</span>
                                 </a>
                             {% else %}
                                 <a href="{{ path('panel', { routeName: 'cart_renew', id: server.id }) }}" 
-                                    class="btn primary btn-sm p-3"
+                                    class="btn primary btn-sm px-3 py-2"
                                     title="{{ 'pteroca.servers.extend'|trans }}">
                                     <i class="fas fa-sync fa-xs m-1"></i>
                                     <span>{{ 'pteroca.servers.extend'|trans }}</span>

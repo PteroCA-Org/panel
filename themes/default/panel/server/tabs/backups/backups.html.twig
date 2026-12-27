@@ -22,17 +22,17 @@
                         <tbody>
                         {% for backup in serverData.serverBackups %}
                             <tr>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.status'|trans }}">
                                     {% if backup.is_successful %}
                                         <span class="badge bg-success text-white">{{ 'pteroca.server.successful'|trans }}</span>
                                     {% else %}
                                         <span class="badge bg-primary text-white">{{ 'pteroca.server.in_progress'|trans }}</span>
                                     {% endif %}
                                 </td>
-                                <td>{{ backup.name }}</td>
-                                <td>{{ backup.bytes|format_bytes }}</td>
-                                <td class="pt-4"><pre>{% if backup.checksum is defined %}{{ backup.checksum }}{% else %}-{% endif %}</pre></td>
-                                <td>{{ backup.created_at|app_date }}</td>
+                                <td data-label="{{ 'pteroca.server.name'|trans }}">{{ backup.name }}</td>
+                                <td data-label="{{ 'pteroca.server.size'|trans }}">{{ backup.bytes|format_bytes }}</td>
+                                <td data-label="{{ 'pteroca.server.checksum'|trans }}" class="pt-4"><pre>{% if backup.checksum is defined %}{{ backup.checksum }}{% else %}-{% endif %}</pre></td>
+                                <td data-label="{{ 'pteroca.server.created_at'|trans }}">{{ backup.created_at|app_date }}</td>
                                 <td class="actions actions-as-dropdown">
                                     {% if hasAnyServerPermission(serverData.serverPermissions, ['backup.download', 'backup.restore', 'backup.delete']) %}
                                     <div class="dropdown dropdown-actions">

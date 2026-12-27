@@ -24,10 +24,12 @@ use App\Core\Service\Logs\LogService;
 use App\Core\Service\SettingService;
 use App\Core\Service\Voucher\VoucherPaymentService;
 use Exception;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Exception\ExceptionInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Throwable;
 
 readonly class PaymentService
 {
@@ -43,6 +45,7 @@ readonly class PaymentService
         private VoucherPaymentService    $voucherPaymentService,
         private EmailNotificationService $emailNotificationService,
         private EventDispatcherInterface $eventDispatcher,
+        private LoggerInterface          $logger,
     ) {}
 
     /**
@@ -172,78 +175,76 @@ readonly class PaymentService
         );
         $this->eventDispatcher->dispatch($validatedEvent);
 
-        if ($payment->getStatus() === $session->getPaymentStatus()) {
-            return $this->translator->trans('pteroca.recharge.payment_already_processed');
+        // The balance always goes to the account that made the payment, whoever opens the callback URL
+        $owner = $payment->getUser();
+        $error = null;
+        $balanceAddedEvent = null;
+
+        $this->userRepository->withLockedUser(
+            $owner->getId(),
+            function (UserInterface $lockedOwner) use ($payment, $session, $paymentProvider, &$error, &$balanceAddedEvent): void {
+                $this->paymentRepository->lock($payment);
+
+                if ($payment->getStatus() === $session->getPaymentStatus()) {
+                    $error = $this->translator->trans('pteroca.recharge.payment_already_processed');
+                    return;
+                }
+
+                if ($session->getPaymentStatus() === $paymentProvider::PAID_STATUS) {
+                    $amount = $payment->getBalanceAmount();
+                    $oldBalance = $lockedOwner->getBalance();
+
+                    $aboutToBeAddedEvent = new BalanceAboutToBeAddedEvent(
+                        $lockedOwner->getId(),
+                        $amount,
+                        $oldBalance,
+                        $oldBalance + $amount
+                    );
+                    $this->eventDispatcher->dispatch($aboutToBeAddedEvent);
+
+                    if ($aboutToBeAddedEvent->isPropagationStopped()) {
+                        $error = $aboutToBeAddedEvent->getRejectionReason()
+                            ?? $this->translator->trans('pteroca.recharge.payment_rejected_by_plugin');
+                        return;
+                    }
+
+                    $finalAmount = $aboutToBeAddedEvent->getAmount();
+                    $finalNewBalance = $oldBalance + $finalAmount;
+                    $lockedOwner->setBalance($finalNewBalance);
+
+                    $this->logService->logAction(
+                        $lockedOwner,
+                        LogActionEnum::BOUGHT_BALANCE,
+                        ['amount' => $finalAmount, 'currency' => $session->getCurrency(), 'newBalance' => $finalNewBalance]
+                    );
+
+                    $balanceAddedEvent = new BalanceAddedEvent(
+                        $lockedOwner->getId(),
+                        $finalAmount,
+                        $oldBalance,
+                        $finalNewBalance,
+                        $payment->getId(),
+                        $session->getCurrency()
+                    );
+                }
+
+                $payment->setStatus($session->getPaymentStatus());
+                $this->paymentRepository->save($payment);
+            },
+        );
+
+        if ($error !== null) {
+            return $error;
         }
 
-        if ($session->getPaymentStatus() === $paymentProvider::PAID_STATUS) {
-            $amount = $payment->getBalanceAmount();
-            $oldBalance = $user->getBalance();
-            $newBalance = $oldBalance + $amount;
-            
-            $aboutToBeAddedEvent = new BalanceAboutToBeAddedEvent(
-                $user->getId(),
-                $amount,
-                $oldBalance,
-                $newBalance
-            );
-            $this->eventDispatcher->dispatch($aboutToBeAddedEvent);
-            
-            if ($aboutToBeAddedEvent->isPropagationStopped()) {
-                return $aboutToBeAddedEvent->getRejectionReason() 
-                    ?? $this->translator->trans('pteroca.recharge.payment_rejected_by_plugin');
-            }
-            
-            $finalAmount = $aboutToBeAddedEvent->getAmount();
-            $finalNewBalance = $oldBalance + $finalAmount;
-            
-            $user->setBalance($finalNewBalance);
-            $this->userRepository->save($user);
-            
-            $balanceAddedEvent = new BalanceAddedEvent(
-                $user->getId(),
-                $finalAmount,
-                $oldBalance,
-                $finalNewBalance,
-                $payment->getId(),
-                $session->getCurrency()
-            );
+        if ($balanceAddedEvent !== null) {
             $this->eventDispatcher->dispatch($balanceAddedEvent);
-
-            $emailMessage = new SendEmailMessage(
-                $user->getEmail(),
-                $this->translator->trans('pteroca.email.payment.subject'),
-                'email/payment_success.html.twig',
-                [
-                    'amount' => $finalAmount,
-                    'currency' => $session->getCurrency(),
-                    'internalCurrency' => $this->settingService
-                        ->getSetting(SettingEnum::INTERNAL_CURRENCY_NAME->value),
-                    'user' => $user,
-                ],
-            );
-            $this->messageBus->dispatch($emailMessage);
-            
-            $this->emailNotificationService->logEmailSent(
-                $user,
-                EmailTypeEnum::PAYMENT_SUCCESS,
-                null,
-                $this->translator->trans('pteroca.email.payment.subject')
-            );
-
-            $this->logService->logAction(
-                $user,
-                LogActionEnum::BOUGHT_BALANCE,
-                ['amount' => $finalAmount, 'currency' => $session->getCurrency(), 'newBalance' => $finalNewBalance]
-            );
+            $this->sendPaymentConfirmationEmail($owner, $balanceAddedEvent->getAmount(), $session->getCurrency());
         }
 
-        $payment->setStatus($session->getPaymentStatus());
-        $this->paymentRepository->save($payment);
-        
         $paymentFinalizedEvent = new PaymentFinalizedEvent(
             $payment->getId(),
-            $user->getId(),
+            $owner->getId(),
             $payment->getAmount(),
             $session->getCurrency(),
             $payment->getBalanceAmount(),
@@ -252,6 +253,34 @@ readonly class PaymentService
         $this->eventDispatcher->dispatch($paymentFinalizedEvent);
 
         return null;
+    }
+
+    private function sendPaymentConfirmationEmail(UserInterface $user, float $amount, string $currency): void
+    {
+        $subject = $this->translator->trans('pteroca.email.payment.subject');
+
+        // The balance is already credited, so a mail failure must not turn the payment into an error
+        try {
+            $this->messageBus->dispatch(new SendEmailMessage(
+                $user->getEmail(),
+                $subject,
+                'email/payment_success.html.twig',
+                [
+                    'amount' => $amount,
+                    'currency' => $currency,
+                    'internalCurrency' => $this->settingService
+                        ->getSetting(SettingEnum::INTERNAL_CURRENCY_NAME->value),
+                    'user' => $user,
+                ],
+            ));
+
+            $this->emailNotificationService->logEmailSent($user, EmailTypeEnum::PAYMENT_SUCCESS, null, $subject);
+        } catch (Throwable $exception) {
+            $this->logger->error('Failed to send payment confirmation email', [
+                'user_id' => $user->getId(),
+                'error' => $exception->getMessage(),
+            ]);
+        }
     }
 
     public function getUserPayments(UserInterface $user, ?int $limit = null): array

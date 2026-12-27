@@ -22,12 +22,12 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-8">
+                            <div class="col-12 col-sm-8">
                                 <div class="alert alert-info" role="alert">
                                     {{ 'pteroca.server.sftp_password_hint'|trans }}
                                 </div>
                             </div>
-                            <div class="col-4">
+                            <div class="col-12 col-sm-4">
                                 <a href="sftp://{{ serverData.pterodactylClientServer.sftp_details.ip }}:{{ serverData.pterodactylClientServer.sftp_details.port }}" target="_blank" class="btn primary w-100 p-4">
                                     {{ 'pteroca.server.sftp_launch'|trans }}
                                 </a>

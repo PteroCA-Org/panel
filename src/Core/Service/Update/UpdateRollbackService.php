@@ -120,7 +120,7 @@ class UpdateRollbackService
         $this->gitService->rollbackGitChanges();
     }
 
-    public function rollbackDatabase(string $targetVersion = null): void
+    public function rollbackDatabase(?string $targetVersion = null): void
     {
         try {
             $this->databaseService->rollbackMigrations($targetVersion);

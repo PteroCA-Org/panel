@@ -33,6 +33,9 @@ class RegistrationFormType extends AbstractType
     {
         $translations = [
             'email_address' => $this->translator->trans('pteroca.register.email_address'),
+            'name' => $this->translator->trans('pteroca.register.name'),
+            'surname' => $this->translator->trans('pteroca.register.surname'),
+            'password' => $this->translator->trans('pteroca.register.password'),
             'accept_terms' => $this->translator->trans('pteroca.register.accept_terms'),
             'please_enter_password' => $this->translator->trans('pteroca.register.please_enter_password'),
             'password_at_least_limit_characters' => $this->translator->trans('pteroca.register.password_at_least_limit_characters', ['{{ limit }}' => 6]),
@@ -63,7 +66,7 @@ class RegistrationFormType extends AbstractType
                 ],
             ])
             ->add('name', TextType::class, [
-                'label' => $translations['please_enter_name'],
+                'label' => $translations['name'],
                 'required' => true,
                 'attr' => [
                     'placeholder' => 'pteroca.register.name_placeholder',
@@ -83,7 +86,7 @@ class RegistrationFormType extends AbstractType
                 ],
             ])
             ->add('surname', TextType::class, [
-                'label' => $translations['please_enter_surname'],
+                'label' => $translations['surname'],
                 'required' => true,
                 'attr' => [
                     'placeholder' => 'pteroca.register.surname_placeholder',
@@ -102,7 +105,7 @@ class RegistrationFormType extends AbstractType
                 ],
             ])
             ->add('plainPassword', PasswordType::class, [
-                'label' => $translations['please_enter_password'],
+                'label' => $translations['password'],
                 'mapped' => false,
                 'attr' => [
                     'autocomplete' => 'new-password',

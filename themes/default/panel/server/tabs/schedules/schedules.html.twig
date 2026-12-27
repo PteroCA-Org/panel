@@ -22,27 +22,27 @@
                         <tbody>
                         {% for schedule in serverData.serverSchedules %}
                             <tr>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.schedule_name'|trans }}">
                                     <strong>{{ schedule.name }}</strong>
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.schedule_cron'|trans }}">
                                     <code class="text-muted">{{ schedule.cron.minute }} {{ schedule.cron.hour }} {{ schedule.cron.day_of_month }} {{ schedule.cron.month }} {{ schedule.cron.day_of_week }}</code>
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.schedule_status'|trans }}">
                                     {% if schedule.is_active %}
                                         <span class="badge bg-success text-white">{{ 'pteroca.server.active'|trans }}</span>
                                     {% else %}
                                         <span class="badge bg-secondary text-white">{{ 'pteroca.server.inactive'|trans }}</span>
                                     {% endif %}
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.schedule_last_run'|trans }}">
                                     {% if schedule.last_run_at %}
                                         {{ schedule.last_run_at|app_date }}
                                     {% else %}
                                         <span class="text-muted">{{ 'pteroca.server.never'|trans }}</span>
                                     {% endif %}
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.schedule_next_run'|trans }}">
                                     {% if schedule.next_run_at %}
                                         {{ schedule.next_run_at|app_date }}
                                     {% else %}

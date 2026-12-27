@@ -15,7 +15,7 @@ class ValidationService
     private Connection $connection;
     private Filesystem $filesystem;
 
-    public function __construct(Connection $connection, Filesystem $filesystem = null)
+    public function __construct(Connection $connection, ?Filesystem $filesystem = null)
     {
         $this->connection = $connection;
         $this->filesystem = $filesystem ?? new Filesystem();

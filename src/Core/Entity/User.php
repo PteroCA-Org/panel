@@ -3,6 +3,7 @@
 namespace App\Core\Entity;
 
 use App\Core\Contract\UserInterface;
+use App\Core\Doctrine\Type\FloatDecimalType;
 use App\Core\Enum\PermissionEnum;
 use App\Core\Enum\SystemRoleEnum;
 use App\Core\Repository\UserRepository;
@@ -39,7 +40,7 @@ class User extends AbstractEntity implements UserInterface
     #[ORM\Column]
     private array $roles = [];
 
-    #[ORM\Column(type: "decimal", precision: 10, scale: 2)]
+    #[ORM\Column(type: FloatDecimalType::NAME, precision: 10, scale: 2)]
     private float $balance = 0;
 
     #[ORM\Column(type: 'string', length: 255)]

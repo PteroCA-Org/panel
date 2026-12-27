@@ -4,6 +4,7 @@ namespace App\Core\Repository;
 
 use App\Core\Entity\Voucher;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
 
 class VoucherRepository extends ServiceEntityRepository
@@ -17,6 +18,19 @@ class VoucherRepository extends ServiceEntityRepository
     {
         $this->getEntityManager()->persist($voucher);
         $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Locks the row until the end of the transaction and reloads the entity.
+     */
+    public function lock(Voucher $voucher): void
+    {
+        $this->getEntityManager()->refresh($voucher, LockMode::PESSIMISTIC_WRITE);
+    }
+
+    public function isTransactionActive(): bool
+    {
+        return $this->getEntityManager()->getConnection()->isTransactionActive();
     }
 
     public function getVoucherByCode(string $code): ?Voucher

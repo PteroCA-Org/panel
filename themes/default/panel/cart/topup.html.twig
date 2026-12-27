@@ -230,7 +230,7 @@
 
         function formatPrice(price) {
             const decSep = '{{ priceSeps.decimal|e('js') }}';
-            const thSep = '{{ priceSeps.thousands|e('js') }}';
+            const thSep = '{{ priceSeps.thousands|e('js') }}'.replace(' ', '\u00A0');
             const parts = price.toFixed(2).split('.');
             let intPart = parts[0];
             const decPart = parts[1] || '00';

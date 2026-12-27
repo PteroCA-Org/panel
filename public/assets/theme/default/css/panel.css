@@ -174,7 +174,7 @@
 [data-bs-theme="light"] input.form-control:read-only,
 [data-bs-theme="light"] textarea.form-control:read-only,
 [data-bs-theme="light"] select.form-select:disabled {
-    background-color: #d5d5d5;
+    background-color: #eef1f5;
 }
 
 [data-bs-theme="dark"] input.form-control:read-only,
@@ -535,10 +535,6 @@ input#command {
     border-bottom-right-radius: 0;
     font-family: 'Fira Code', monospace, sans-serif;
     padding: 5px;
-}
-
-.server-stats-row {
-    min-width: 300px;
 }
 
 .menu-item .icon.submenu-toggle-icon {
@@ -3396,4 +3392,156 @@ hr {
 
 #flash-messages .alert {
     margin: 0.5rem 0;
+}
+
+/* Buttons: keep the icon next to the label and wrap long labels instead of cutting them */
+.btn {
+    justify-content: center;
+}
+
+.btn.w-100 {
+    white-space: normal;
+}
+
+.server-stats-row .btn.w-100,
+#send-command {
+    padding-inline: 0.25rem !important;
+    font-size: 0.8125rem;
+}
+
+.dashboard-header .btn.p-3 {
+    padding: 0.5rem 1rem !important;
+}
+
+/* Menu button in the mobile header */
+#navigation-toggler {
+    background: transparent;
+    border: 0;
+    padding: 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+/* Page headers: actions move below the title when they do not fit */
+.dashboard-header > .container-fluid {
+    padding-inline: 0;
+}
+
+.dashboard-header > .d-flex,
+.dashboard-header > .container-fluid > .d-flex {
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.dashboard-header .rounded-circle {
+    flex-shrink: 0;
+}
+
+.dashboard-header > .d-flex > .d-flex:first-child,
+.dashboard-header > .container-fluid > .d-flex > .d-flex:first-child {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.dashboard-header > .d-flex > .rounded-circle {
+    margin-inline-end: 0 !important;
+}
+
+.dashboard-header > .d-flex > .rounded-circle + div {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.dashboard-header h4 {
+    overflow-wrap: anywhere;
+}
+
+/* Wide lists scroll inside the page instead of stretching it */
+.main-content {
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .ea-index .content-body {
+        position: relative;
+        overflow-x: auto;
+    }
+
+    /* Row actions stay visible while the list is scrolled */
+    .ea-index table.datagrid .actions-as-dropdown-table-head,
+    .ea-index table.datagrid td.actions-as-dropdown {
+        position: sticky;
+        inset-inline-end: 0;
+    }
+
+    .ea-index table.datagrid td.actions-as-dropdown:has(.show) {
+        z-index: 2;
+    }
+}
+
+@media (min-width: 992px) {
+    .wrapper {
+        grid-template-columns: var(--sidebar-max-width) minmax(0, 1fr);
+    }
+
+    body.ea-sidebar-width-compact .wrapper {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+
+    .content-wrapper {
+        grid-template-columns: minmax(0, 1fr) var(--resize-handler-width);
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1599.98px) {
+    .server-stats-row .fa-3x {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .dashboard-header {
+        padding: 1rem !important;
+    }
+
+    .nav-tabs-custom .nav-tabs .nav-link,
+    .nav-tabs-custom .nav-tabs .nav-item:first-child .nav-link {
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+/* Right-to-left languages: Bootstrap ships physical margins, mirror the ones used in the templates */
+[dir="rtl"] .me-1 { margin-right: 0 !important; margin-left: 0.25rem !important; }
+[dir="rtl"] .me-2 { margin-right: 0 !important; margin-left: 0.5rem !important; }
+[dir="rtl"] .me-3 { margin-right: 0 !important; margin-left: 1rem !important; }
+[dir="rtl"] .me-4 { margin-right: 0 !important; margin-left: 1.5rem !important; }
+[dir="rtl"] .me-auto { margin-right: 0 !important; margin-left: auto !important; }
+[dir="rtl"] .ms-1 { margin-left: 0 !important; margin-right: 0.25rem !important; }
+[dir="rtl"] .ms-2 { margin-left: 0 !important; margin-right: 0.5rem !important; }
+[dir="rtl"] .ms-3 { margin-left: 0 !important; margin-right: 1rem !important; }
+[dir="rtl"] .ms-4 { margin-left: 0 !important; margin-right: 1.5rem !important; }
+[dir="rtl"] .ms-auto { margin-left: 0 !important; margin-right: auto !important; }
+[dir="rtl"] .text-end { text-align: left !important; }
+[dir="rtl"] .float-end { float: left !important; }
+
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-arrow-right,
+[dir="rtl"] .fa-sign-in-alt {
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .form-check {
+    padding-left: 0;
+    padding-right: 1.5em;
+}
+
+[dir="rtl"] .form-check .form-check-input {
+    float: right;
+    margin-left: 0;
+    margin-right: -1.5em;
+}
+
+.ea-dark-scheme .store-category-placeholder,
+.ea-dark-scheme .store-product-placeholder {
+    background: rgba(255, 255, 255, 0.05);
 }

@@ -71,24 +71,25 @@ readonly class VoucherService
                 throw new Exception($reason);
             }
 
-            $voucher = $this->getValidVoucher($code);
-            $this->validateNewAccountRequirementIfNeeded($voucher, $user);
-            $this->validateOneUsePerUserRequirementIfNeeded($voucher, $user);
-            $this->validateMinimumTopupAmountRequirementIfNeeded($voucher, $user);
-            $this->validateMinimumOrderAmountRequirementIfNeeded($orderAmount, $voucher);
-
             $balanceAdded = null;
             $oldBalance = null;
             $newBalance = null;
             $voucherUsageId = null;
 
-            if ($voucher->getType() === VoucherTypeEnum::BALANCE_TOPUP) {
-                $oldBalance = $user->getBalance();
-                $voucherUsage = $this->redeemVoucherForUser($voucher, $user);
-                $voucherUsageId = $voucherUsage->getId();
-                $newBalance = $user->getBalance();
-                $balanceAdded = $newBalance - $oldBalance;
-            }
+            $this->userRepository->withLockedUser($user->getId(), function (UserInterface $lockedUser) use (
+                $code, $orderAmount, &$voucher, &$balanceAdded, &$oldBalance, &$newBalance, &$voucherUsageId
+            ): void {
+                $voucher = $this->getValidVoucherWithLock($code);
+                $this->validateVoucherRequirements($voucher, $orderAmount, $lockedUser);
+
+                if ($voucher->getType() === VoucherTypeEnum::BALANCE_TOPUP) {
+                    $oldBalance = $lockedUser->getBalance();
+                    $voucherUsage = $this->redeemVoucherForUser($voucher, $lockedUser);
+                    $voucherUsageId = $voucherUsage->getId();
+                    $newBalance = $lockedUser->getBalance();
+                    $balanceAdded = $newBalance - $oldBalance;
+                }
+            });
 
             // 2. Emit VoucherRedeemedEvent (post-commit)
             $redeemedEvent = new VoucherRedeemedEvent(
@@ -158,13 +159,60 @@ readonly class VoucherService
     public function validateVoucherForRedemption(string $code, ?float $orderAmount, UserInterface $user): Voucher
     {
         $voucher = $this->getValidVoucher($code);
+        if (!empty($voucher->getMaxGlobalUses()) && $this->voucherRepository->isTransactionActive()) {
+            // Reserve the last uses up front, so a purchase does not lose its discount halfway through
+            $voucher = $this->getValidVoucherWithLock($code);
+        }
+
         $this->userVerificationService->validateUserVerification($user);
+        $this->validateVoucherRequirements($voucher, $orderAmount, $user);
+
+        return $voucher;
+    }
+
+    /**
+     * Validates and consumes a discount voucher. Rows are locked until the surrounding transaction ends,
+     * so concurrent requests cannot exceed the voucher limits.
+     *
+     * @throws Exception if voucher is invalid or cannot be used
+     */
+    public function consumeVoucher(string $code, ?float $orderAmount, UserInterface $user): Voucher
+    {
+        return $this->userRepository->withLockedUser(
+            $user->getId(),
+            function (UserInterface $lockedUser) use ($code, $orderAmount): Voucher {
+                $voucher = $this->getValidVoucherWithLock($code);
+                $this->userVerificationService->validateUserVerification($lockedUser);
+                $this->validateVoucherRequirements($voucher, $orderAmount, $lockedUser);
+                $this->redeemVoucherForUser($voucher, $lockedUser);
+
+                return $voucher;
+            },
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function getValidVoucherWithLock(string $code): Voucher
+    {
+        $voucher = $this->voucherRepository->getVoucherByCode($code);
+        if ($voucher !== null) {
+            $this->voucherRepository->lock($voucher);
+        }
+
+        return $this->getValidVoucher($code);
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function validateVoucherRequirements(Voucher $voucher, ?float $orderAmount, UserInterface $user): void
+    {
         $this->validateNewAccountRequirementIfNeeded($voucher, $user);
         $this->validateOneUsePerUserRequirementIfNeeded($voucher, $user);
         $this->validateMinimumTopupAmountRequirementIfNeeded($voucher, $user);
         $this->validateMinimumOrderAmountRequirementIfNeeded($orderAmount, $voucher);
-
-        return $voucher;
     }
 
     /**

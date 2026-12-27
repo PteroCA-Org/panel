@@ -4,6 +4,7 @@ namespace App\Core\Service\Server\ServerConfiguration;
 
 use App\Core\Contract\UserInterface;
 use App\Core\Entity\Server;
+use App\Core\Enum\PermissionEnum;
 use App\Core\Event\Server\Configuration\ServerStartupOptionUpdateRequestedEvent;
 use App\Core\Event\Server\Configuration\ServerStartupOptionUpdatedEvent;
 use App\Core\Service\Event\EventContextService;
@@ -62,6 +63,7 @@ class ServerConfigurationOptionService extends AbstractServerConfiguration
             throw new Exception($reason);
         }
 
+        $this->validateOptionIsEditable($server, $user, $originalVariableKey, $serverDetails['egg'] ?? null);
         $this->validateVariableValue($variableKey, $variableValue, $serverDetails);
 
         $startupPayload = $this->serverConfigurationStartupService
@@ -95,6 +97,23 @@ class ServerConfigurationOptionService extends AbstractServerConfiguration
     }
 
     /**
+     * Mirrors the startup tab: administrators may always edit, others only options marked as editable in the product.
+     *
+     * @throws Exception
+     */
+    private function validateOptionIsEditable(Server $server, UserInterface $user, string $optionKey, ?int $eggId): void
+    {
+        if ($user->hasPermission(PermissionEnum::ACCESS_SERVERS) || $user->hasPermission(PermissionEnum::EDIT_SERVER)) {
+            return;
+        }
+
+        $eggsConfiguration = json_decode($server->getServerProduct()?->getEggsConfiguration() ?? '', true);
+        if (empty($eggsConfiguration[$eggId]['options'][$optionKey]['user_editable'])) {
+            throw new Exception('Startup option is not editable for user');
+        }
+    }
+
+    /**
      * @throws Exception
      */
     private function validateVariableValue(string $variableKey, string $variableValue, array $serverDetails): void
@@ -104,7 +123,7 @@ class ServerConfigurationOptionService extends AbstractServerConfiguration
         }
 
         if ($variableKey === 'image') {
-            $availableImages = $serverDetails['relationships']['egg']->get('docker_images');
+            $availableImages = $serverDetails['relationships']['egg']['docker_images'] ?? [];
             $selectedImage = array_filter($availableImages, fn($image) => $image === $variableValue);
             if (empty($selectedImage)) {
                 throw new Exception('Invalid image');
