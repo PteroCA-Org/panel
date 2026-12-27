@@ -1,0 +1,3 @@
+# Cron starts jobs with an almost empty environment. Load the one saved when the container started,
+# so PHP is found and the job uses the same database and settings as the web server.
+* * * * * www-data . /run/pteroca-cron.env; cd /app && php bin/console pteroca:cron:schedule > var/log/cron.log 2>&1

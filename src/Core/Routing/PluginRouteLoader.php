@@ -27,7 +27,7 @@ class PluginRouteLoader extends Loader
         parent::__construct();
     }
 
-    public function load(mixed $resource, string $type = null): RouteCollection
+    public function load(mixed $resource, ?string $type = null): RouteCollection
     {
         if (true === $this->isLoaded) {
             throw new RuntimeException('Do not add the "plugin" loader twice');
@@ -149,7 +149,7 @@ class PluginRouteLoader extends Loader
         return "$baseNamespace\\Controller\\$classPath";
     }
 
-    public function supports(mixed $resource, string $type = null): bool
+    public function supports(mixed $resource, ?string $type = null): bool
     {
         return 'plugin' === $type;
     }

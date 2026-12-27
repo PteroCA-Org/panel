@@ -43,18 +43,19 @@ readonly class UserManagementService
 
     public function changeBalance(User $user, float $amount, string $mode): void
     {
-        $newBalance = match ($mode) {
-            'add' => $user->getBalance() + $amount,
-            'subtract' => $user->getBalance() - $amount,
-            'set' => $amount,
-            default => throw new \RuntimeException("Invalid mode: {$mode}. Use 'add', 'subtract', or 'set'."),
-        };
+        $this->userRepository->withLockedUser($user->getId(), function (User $user) use ($amount, $mode): void {
+            $newBalance = match ($mode) {
+                'add' => $user->getBalance() + $amount,
+                'subtract' => $user->getBalance() - $amount,
+                'set' => $amount,
+                default => throw new \RuntimeException("Invalid mode: {$mode}. Use 'add', 'subtract', or 'set'."),
+            };
 
-        if ($newBalance < 0) {
-            throw new \RuntimeException('Balance cannot be negative.');
-        }
+            if ($newBalance < 0) {
+                throw new \RuntimeException('Balance cannot be negative.');
+            }
 
-        $user->setBalance($newBalance);
-        $this->userRepository->save($user);
+            $user->setBalance($newBalance);
+        });
     }
 }

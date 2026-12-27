@@ -51,7 +51,7 @@ class DatabaseOperationService
         return str_contains($outputString, '[migrate]');
     }
 
-    public function rollbackMigrations(string $targetVersion = null): void
+    public function rollbackMigrations(?string $targetVersion = null): void
     {
         if (!$this->canRollbackMigrations()) {
             $this->io->warning('No migrations to rollback.');

@@ -47,8 +47,10 @@ class PurchaseTokenService
             throw new BadRequestHttpException('Purchase token has expired. Please refresh the page and try again.');
         }
 
-        // Token is valid - consume it (delete to prevent reuse)
-        $this->purchaseTokenRepository->deleteToken($purchaseToken);
+        // A concurrent request may have consumed the same token after it was read
+        if (!$this->purchaseTokenRepository->consumeToken($purchaseToken)) {
+            throw new BadRequestHttpException('Invalid or already used purchase token. Please refresh the page and try again.');
+        }
     }
 
     public function cleanupExpiredTokens(): int

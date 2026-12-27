@@ -51,13 +51,7 @@
             {% if hasServerPermission(serverData.serverPermissions, 'websocket.connect') %}
                 terminal.initializeTerminal();
                 {% if not server.isSuspended %}
-                    terminal.getWebsocketToken()
-                        .then(data => {
-                            terminal.initializeWebsocket(data.token, data.socket);
-                        })
-                        .catch(() => {
-                            terminal.setUnknownStatistics();
-                        });
+                    terminal.connect();
                 {% else %}
                     terminal.showSuspendedServerMessage();
                 {% endif %}
@@ -91,6 +85,27 @@
             initializeTerminal: function() {
                 this.terminal = new Terminal();
                 this.terminal.open(document.getElementById('terminal'));
+            },
+            connect(attemptsLeft = 5) {
+                this.getWebsocketToken()
+                    .then(data => {
+                        if (data.token && data.socket) {
+                            this.initializeWebsocket(data.token, data.socket);
+                            return;
+                        }
+
+                        throw new Error('No console token');
+                    })
+                    .catch(() => {
+                        this.setUnknownStatistics();
+
+                        // Pterodactyl issues only a few console tokens per minute
+                        if (attemptsLeft > 0) {
+                            setTimeout(() => this.connect(attemptsLeft - 1), 15000);
+                        } else {
+                            this.terminal.write(this.colors.red + '{{ 'pteroca.server.console_connection_error'|trans }}' + this.colors.default + '\r\n');
+                        }
+                    });
             },
             getWebsocketToken() {
                 return fetch('{{ path('server_websocket_token', { id: server.id }) }}')
@@ -136,6 +151,9 @@
                         case 'token expiring':
                             terminal.getWebsocketToken()
                                 .then(data => {
+                                    if (!data.token) {
+                                        return;
+                                    }
                                     terminal.ws.send(JSON.stringify({ event: 'auth', args: [data.token] }));
                                 })
                             break;

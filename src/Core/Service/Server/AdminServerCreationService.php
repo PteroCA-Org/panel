@@ -175,12 +175,13 @@ class AdminServerCreationService
 
         $priceAmount = $selectedPrice->getPrice();
 
-        if ($user->getBalance() < $priceAmount) {
-            throw new Exception($this->translator->trans('pteroca.store.insufficient_balance'));
-        }
+        $this->userRepository->withLockedUser($user->getId(), function (User $user) use ($priceAmount): void {
+            if ($user->getBalance() < $priceAmount) {
+                throw new Exception($this->translator->trans('pteroca.store.insufficient_balance'));
+            }
 
-        $user->setBalance($user->getBalance() - $priceAmount);
-        $this->userRepository->save($user);
+            $user->setBalance($user->getBalance() - $priceAmount);
+        });
 
         $this->logService->logAction(
             $user,

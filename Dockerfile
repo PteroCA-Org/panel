@@ -44,9 +44,8 @@ RUN if [ "$APP_ENV" = "dev" ]; then \
     fi
 
 # Setup PteroCA cron job
-RUN echo "* * * * * www-data php /app/bin/console app:cron-job-schedule >> /dev/null 2>&1" > /etc/cron.d/pteroca-cron \
-    && chmod 0644 /etc/cron.d/pteroca-cron \
-    && crontab -u www-data /etc/cron.d/pteroca-cron
+COPY docker/cron/pteroca-cron /etc/cron.d/pteroca-cron
+RUN chmod 0644 /etc/cron.d/pteroca-cron
 
 # Set permissions on directories that need write access
 RUN mkdir -p var/log var/cache public/uploads plugins themes \

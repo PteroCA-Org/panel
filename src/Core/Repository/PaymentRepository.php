@@ -6,6 +6,7 @@ use App\Core\Entity\Payment;
 use App\Core\Enum\PaymentStatusEnum;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
 
 class PaymentRepository extends ServiceEntityRepository
@@ -19,6 +20,14 @@ class PaymentRepository extends ServiceEntityRepository
     {
         $this->getEntityManager()->persist($payment);
         $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Locks the row until the end of the transaction and reloads the entity.
+     */
+    public function lock(Payment $payment): void
+    {
+        $this->getEntityManager()->refresh($payment, LockMode::PESSIMISTIC_WRITE);
     }
 
     public function getPaymentsCreatedAfterCount(DateTime $date): int

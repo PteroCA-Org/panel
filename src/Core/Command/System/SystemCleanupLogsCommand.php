@@ -47,6 +47,7 @@ class SystemCleanupLogsCommand extends Command
         $io = new SymfonyStyle($input, $output);
 
         $startTime = new DateTimeImmutable();
+        $daysAfterInt = null;
 
         try {
             $daysAfter = $this->settingRepository->getSetting(SettingEnum::LOG_CLEANUP_DAYS_AFTER);
@@ -127,7 +128,7 @@ class SystemCleanupLogsCommand extends Command
             $this->eventDispatcher->dispatch(
                 new LogDeletionProcessFailedEvent(
                     $e->getMessage(),
-                    $daysAfterInt ?? null,
+                    $daysAfterInt,
                     new DateTimeImmutable(),
                     $this->eventContextService->buildCliContext('pteroca:system:cleanup-logs')
                 )

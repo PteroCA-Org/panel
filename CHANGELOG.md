@@ -1,5 +1,55 @@
 # Changelog
 
+## [0.6.7] - 2026-12-27
+
+> **Docker users, read before upgrading:** scheduled tasks never ran inside the Docker image and start working with this release. Within a minute after the upgrade, expired servers with auto-renewal and enough balance are renewed, and all other expired servers are suspended. Suspended servers are deleted after the number of days set in the settings (30 by default), counted from the suspension. If that setting is 0, expired servers are deleted immediately. Review your expired servers and this setting first.
+
+### Security
+- Fixed a payment being credited more than once when the confirmation email failed or the success page was opened concurrently. The balance is now credited once, always to the account that made the payment.
+- Fixed vouchers exceeding their global and per-user limits when redeemed concurrently.
+- Fixed the same balance being spent more than once by concurrent purchases and renewals, and a purchase token being accepted twice.
+- The startup command and the Docker image can no longer be changed through the API when the product does not mark them as editable. Administrators are not affected.
+- Fixed stored XSS in the server activity tab, where a subuser could run a script in the browser of the server owner or an administrator.
+- Updated dependencies to clear security advisories in EasyAdmin, Symfony, Twig and other packages.
+
+### Added
+- Added a security setting to disable public account registration without affecting existing users or administrator-created accounts (#201).
+- Added Arabic translation (#202).
+- Added right-to-left layout support to the login, landing and panel pages.
+
+### Changed
+- The Docker image now uses PHP 8.5, because PHP 8.2 reaches end of life on 2026-12-31. PHP 8.2 or newer is still supported for installations without Docker. Docker users need to rebuild the image.
+- Automatic deletion now counts days from the suspension date, as the setting describes, instead of the expiration date. For servers that are already suspended, counting starts at the upgrade.
+- Wide admin lists now scroll inside the page, and the row actions menu stays visible while scrolling.
+- Read-only fields use a lighter background, and button icons are placed next to the label.
+- Prices use a non-breaking space as the thousands separator when a space is configured, so amounts no longer wrap or change order in right-to-left languages.
+- Plugin developers: `BalanceAddedEvent` is now dispatched after the payment is saved as paid, and both `BalanceAddedEvent` and `PaymentFinalizedEvent` carry the ID of the account that made the payment.
+- CI now runs on PHP 8.2 and 8.5, and deprecations reported by PHP 8.4 and newer were removed from the core.
+
+### Fixed
+- Fixed scheduled tasks (renewals, suspensions, deletions, plugin tasks) never running in the Docker image. The output of the last run is stored in `var/log/cron.log`.
+- Fixed overlapping cron runs processing the same server twice.
+- Fixed the user balance being overwritten with an outdated value when another request saved data at the same time, which could undo a top-up or a charge.
+- Fixed changing the Docker image on the server startup tab always failing with error 500.
+- Fixed a failing confirmation email showing error 500 after a successful payment.
+- Fixed an automatic renewal that failed halfway extending the server without charging for it.
+- Fixed the "Manage server" admin action with EasyAdmin 4.29.18.
+- Fixed logins being rejected and URLs losing the port when the Docker image runs on a non-standard port.
+- Fixed the server console showing a connection error after several quick page reloads. It now waits and reconnects.
+- Fixed the default theme on phones, tablets and small laptops:
+  - the menu button was invisible in the mobile header,
+  - page headers, lists and the server activity table left the screen,
+  - buttons were cut off on the dashboard, console, SFTP and reinstall sections,
+  - the server address overlapped the button in the dashboard server list,
+  - server tables (users, network, databases, backups, schedules) had no labels on phones,
+  - the landing page title was covered by the navigation bar.
+- Fixed bright store placeholders in dark mode.
+- Fixed registration form labels showing validation messages.
+- Fixed raw translation keys and an unrendered administrator badge in the server activity tab.
+- Fixed the panel reporting version 0.6.5 instead of the installed version.
+
+---
+
 ## [0.6.6] - 2026-10-21
 
 ### Security

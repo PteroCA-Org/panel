@@ -1,0 +1,8 @@
+pteroca:
+  crud:
+    user:
+      passwords_must_match: 'يجب أن تتطابق كلمتا المرور.'
+    voucher:
+      code_already_exists: 'توجد قسيمة بهذا الرمز بالفعل.'
+  register:
+    email_already_exists: 'يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.'

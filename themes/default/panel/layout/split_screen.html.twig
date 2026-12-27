@@ -38,7 +38,7 @@
         })();
     </script>
 
-    <div class="login-split-container">
+    <div class="login-split-container" dir="{{ app.request.locale in ['ar', 'fa', 'he'] ? 'rtl' : 'ltr' }}">
         <!-- Left Side - Brand -->
         <div class="login-split-left">
             <div class="login-brand-content">

@@ -1,5 +1,5 @@
 <tr data-server-id="{{ server.id }}">
-    <td>
+    <td data-label="{{ 'pteroca.servers.status'|trans }}">
         {% if not server.isSuspended %}
             <span class="badge badge-success">{{ 'pteroca.servers.active'|trans }}</span>
             <span class="badge placeholder" data-state></span>
@@ -7,22 +7,22 @@
             <span class="badge badge-warning">{{ 'pteroca.servers.suspended'|trans }}</span>
         {% endif %}
     </td>
-    <td>
+    <td data-label="{{ 'pteroca.servers.name'|trans }}">
         <strong>{{ server.name ?: (server.serverProduct ? server.serverProduct.name : 'Server') }} #{{ server.pterodactylServerIdentifier }}</strong>
     </td>
-    <td>
+    <td data-label="{{ 'pteroca.servers.ip_address'|trans }}">
         <span class="placeholder col-8 rounded-1" data-ip></span>
     </td>
-    <td>
+    <td data-label="{{ 'pteroca.servers.ram_memory'|trans }}">
         <span class="placeholder col-6 rounded-1" data-limits-memory data-unit="MB"></span>
     </td>
-    <td>
+    <td data-label="{{ 'pteroca.servers.disk'|trans }}">
         <span class="placeholder col-6 rounded-1" data-limits-disk data-unit="MB"></span>
     </td>
-    <td>
+    <td data-label="{{ 'pteroca.servers.cpu'|trans }}">
         <span class="placeholder col-6 rounded-1" data-limits-cpu data-unit="%"></span>
     </td>
-    <td>
+    <td data-label="{{ 'pteroca.servers.valid_until'|trans }}">
         {{ server.expiresAt|app_date }}
     </td>
     <td>

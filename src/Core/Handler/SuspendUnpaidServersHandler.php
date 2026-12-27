@@ -2,6 +2,7 @@
 
 namespace App\Core\Handler;
 
+use App\Core\Contract\UserInterface;
 use App\Core\Entity\Server;
 use App\Core\Enum\ProductPriceTypeEnum;
 use App\Core\Event\Cli\SuspendUnpaidServers\ServerAutoRenewedEvent;
@@ -13,6 +14,7 @@ use App\Core\Event\Cli\SuspendUnpaidServers\SuspendUnpaidServersProcessStartedEv
 use App\Core\Enum\SettingEnum;
 use App\Core\Repository\ServerRepository;
 use App\Core\Repository\SettingRepository;
+use App\Core\Repository\UserRepository;
 use App\Core\Service\Event\EventContextService;
 use App\Core\Service\Mailer\ServerSuspensionEmailService;
 use App\Core\Service\Pterodactyl\PterodactylApplicationService;
@@ -30,6 +32,7 @@ readonly class SuspendUnpaidServersHandler implements HandlerInterface
 
     public function __construct(
         private ServerRepository $serverRepository,
+        private UserRepository $userRepository,
         private PterodactylApplicationService $pterodactylApplicationService,
         private StoreService $storeService,
         private RenewServerService $renewServerService,
@@ -91,7 +94,17 @@ readonly class SuspendUnpaidServersHandler implements HandlerInterface
             $stats['checked']++;
 
             try {
+                // An overlapping run or the customer may have handled the server in the meantime
+                $this->serverRepository->reload($server);
+                if (!$this->isUnpaid($server)) {
+                    continue;
+                }
+
                 $renewalDetails = $this->tryToRenewServer($server);
+
+                if ($renewalDetails === null && !$this->isUnpaid($server)) {
+                    continue;
+                }
 
                 if ($renewalDetails !== null) {
                     $stats['renewed']++;
@@ -181,6 +194,13 @@ readonly class SuspendUnpaidServersHandler implements HandlerInterface
         }
     }
 
+    private function isUnpaid(Server $server): bool
+    {
+        return !$server->getIsSuspended()
+            && $server->getDeletedAt() === null
+            && $server->getExpiresAt() < new DateTime();
+    }
+
     private function tryToRenewServer(Server $server): ?array
     {
         if (!$server->getServerProduct()) {
@@ -203,13 +223,18 @@ readonly class SuspendUnpaidServersHandler implements HandlerInterface
                 $slots = $this->serverSlotPricingService->getServerSlots($server);
             }
 
-            $this->storeService->validateUserBalanceByPrice(
-                $server->getUser(),
-                $selectedPrice,
-                $slots
-            );
+            $this->userRepository->withLockedUser(
+                $server->getUser()->getId(),
+                function (UserInterface $user) use ($server, $selectedPrice, $slots): void {
+                    $this->serverRepository->lock($server);
+                    if (!$this->isUnpaid($server)) {
+                        throw new Exception('Server has already been renewed or suspended');
+                    }
 
-            $this->renewServerService->renewServer($server, $server->getUser(), null, $slots);
+                    $this->storeService->validateUserBalanceByPrice($user, $selectedPrice, $slots);
+                    $this->renewServerService->renewServer($server, $user, null, $slots);
+                },
+            );
 
             $cost = $selectedPrice->getPrice();
             if ($slots !== null) {
@@ -220,6 +245,9 @@ readonly class SuspendUnpaidServersHandler implements HandlerInterface
                 'cost' => $cost,
             ];
         } catch (Exception $exception) {
+            // The rolled back expiration date must not stay in memory
+            $this->serverRepository->reload($server);
+
             // Insufficient balance is an expected outcome, so this is not logged as an error
             $this->logger->info('Automatic server renewal failed', [
                 'server_id' => $server->getId(),

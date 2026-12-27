@@ -15,20 +15,20 @@
                         <tbody>
                         {% for allocatedPort in serverData.allocatedPorts %}
                             <tr>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.ip_address'|trans }}">
                                     {{ allocatedPort.ip }}
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.port'|trans }}">
                                     {{ allocatedPort.port }}
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.notes'|trans }}">
                                     {% if allocatedPort.notes and allocatedPort.notes|length > 0 %}
                                         {{ allocatedPort.notes }}
                                     {% else %}
                                         -
                                     {% endif %}
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.type'|trans }}">
                                     <span class="badge badge-{{ allocatedPort.is_default ? 'primary' : 'secondary' }}">
                                         {% if allocatedPort.is_default %}
                                             <i class="fas fa-check pe-1"></i>

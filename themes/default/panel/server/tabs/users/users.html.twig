@@ -20,13 +20,13 @@
                         <tbody>
                         {% for subuser in serverData.subusers %}
                             <tr>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.user_email'|trans }}">
                                     <strong>{{ subuser.email }}</strong>
                                     {% if subuser['2fa_enabled'] %}
                                         <span class="badge bg-success ms-2">2FA</span>
                                     {% endif %}
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.user_permissions'|trans }}">
                                     {% if subuser.permissions is defined and subuser.permissions|length > 0 %}
                                         <div class="permissions-list">
                                             {% for permission in subuser.permissions %}
@@ -37,7 +37,7 @@
                                         <span class="text-muted">-</span>
                                     {% endif %}
                                 </td>
-                                <td>
+                                <td data-label="{{ 'pteroca.server.user_created'|trans }}">
                                     {% if subuser.created_at is defined %}
                                         {{ subuser.created_at|app_date }}
                                     {% else %}
